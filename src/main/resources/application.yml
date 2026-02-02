@@ -1,0 +1,87 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+
+spring:
+  application:
+    name: interview-backend
+  
+  datasource:
+    hikari:
+      driver-class-name: org.postgresql.Driver
+      minimum-idle: 2
+      maximum-pool-size: 30
+      idle-timeout: 60000
+      max-lifetime: 180000
+      connection-timeout: 30000
+
+    url: jdbc:postgresql://localhost:5433/interview
+    username: postgres
+    password: root
+
+  
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: update
+      naming:
+        physical-strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        use_sql_comments: true
+  
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 10MB
+      max-request-size: 10MB
+      file-size-threshold: 2KB
+
+# JWT Configuration
+jwt:
+  secret: ${JWT_SECRET:your-256-bit-secret-key-change-this-in-production-minimum-32-characters}
+  expiration: 86400000 # 24 hours in milliseconds
+
+# Resume Storage Configuration
+resume:
+  storage:
+    path: ${RESUME_STORAGE_PATH:./uploads/resumes}
+    allowed-types: pdf,doc,docx
+    max-size-mb: 10
+    maxFiles: 10
+
+# Resume Parser Service API (External)
+resume-parser:
+  service-url: ${RESUME_PARSER_URL:http://localhost:8000/api/v1/parse}
+  timeout-ms: 30000
+
+# CORS Configuration
+cors:
+  allowed-origins: ${CORS_ORIGINS:http://localhost:4200,http://localhost:3000}
+  allowed-methods: GET,POST,PUT,DELETE,OPTIONS
+  allowed-headers: "*"
+  allow-credentials: true
+  max-age: 3600
+
+# Logging
+logging:
+  level:
+    root: INFO
+    com.interview: DEBUG
+    org.springframework.security: DEBUG
+    org.hibernate.SQL: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/interview.log
+    max-size: 10MB
+    max-history: 30
+

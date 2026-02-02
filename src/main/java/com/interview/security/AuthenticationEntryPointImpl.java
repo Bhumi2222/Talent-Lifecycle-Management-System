@@ -1,0 +1,42 @@
+package com.interview.security;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.interview.dao.ApiResponseDao;
+import com.interview.exception.ErrorCode;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.MediaType;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.web.AuthenticationEntryPoint;
+import org.springframework.stereotype.Component;
+
+import java.io.IOException;
+import java.time.LocalDateTime;
+
+@Slf4j
+@Component
+public class AuthenticationEntryPointImpl implements AuthenticationEntryPoint {
+    
+    private final ObjectMapper objectMapper = new ObjectMapper();
+    
+    @Override
+    public void commence(HttpServletRequest request, HttpServletResponse response,
+                         AuthenticationException authException) throws IOException, ServletException {
+        
+        log.error("Unauthorized error: {}", authException.getMessage());
+        
+        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+        
+        ApiResponseDao<Object> errorResponse = ApiResponseDao.error(
+                HttpServletResponse.SC_UNAUTHORIZED,
+                ErrorCode.UNAUTHORIZED_ACCESS.getMessage(),
+                ErrorCode.UNAUTHORIZED_ACCESS.name()
+        );
+        
+        objectMapper.writeValue(response.getOutputStream(), errorResponse);
+    }
+}
+
